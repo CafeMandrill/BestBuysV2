@@ -1,0 +1,35 @@
+name: Daily Stock Ranking
+
+on:
+  schedule:
+    - cron: '0 9 * * *'   # 9 AM UTC daily
+  workflow_dispatch:
+
+jobs:
+  run-ranking:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Ranking
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+          ALERT_EMAIL_PASSWORD: ${{ secrets.ALERT_EMAIL_PASSWORD }}
+        run: python -m src.engine.runner
+
+      - name: Upload Latest Results
+        uses: actions/upload-artifact@v4
+        with:
+          name: stock-ranking
+          path: output/
